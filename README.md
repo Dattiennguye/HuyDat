@@ -38,6 +38,6 @@ Tên miền sẽ được gắn sau trong phần Settings > Custom Domains của
 
 ## Việc còn lại
 
-- Thay logo tạm (`public/img/logo-full.jpg`) bằng logo vector nếu có.
-- Thay địa chỉ văn phòng/cửa hàng và email (số điện thoại đã cập nhật 0342.456.742).
+- Thay logo tạm (`public/img/logo.png`, logo nền trong suốt) bằng logo vector (SVG) nếu có.
+- Thay địa chỉ văn phòng/cửa hàng và email (số điện thoại đã cập nhật 0358.168.406).
 - Thay ảnh và nội dung công trình mẫu.

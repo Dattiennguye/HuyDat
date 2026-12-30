@@ -23,6 +23,7 @@
     appBox.hidden = false;
     logoutBtn.hidden = false;
     loadList();
+    loadLeads();
   }
 
   function showLogin() {
@@ -174,6 +175,106 @@
       list.textContent = ex.message;
     }
   }
+
+  /* ----- Khách đăng ký tư vấn ----- */
+
+  const LEAD_SERVICE = {
+    "tieu-canh-san-vuon": "Tiểu cảnh sân vườn",
+    "ho-ca-koi": "Hồ cá koi",
+    "doi-nui-non-bo": "Đồi núi non bộ",
+    "bonsai": "Bonsai",
+    "khac": "Hạng mục khác",
+  };
+  const LEAD_STATUS = { "moi": "Mới", "da-lien-he": "Đã liên hệ", "da-xong": "Đã xong" };
+
+  function fmtDate(iso) {
+    const d = new Date(iso);
+    if (isNaN(d)) return "";
+    return d.toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" });
+  }
+
+  async function loadLeads() {
+    const box = $("#leads");
+    box.textContent = "Đang tải...";
+    try {
+      const leads = await api("/api/admin/leads");
+      box.innerHTML = "";
+      if (leads.length === 0) {
+        box.textContent = "Chưa có khách đăng ký nào.";
+        return;
+      }
+      leads.forEach(function (l) {
+        const row = document.createElement("div");
+        row.className = "lead";
+
+        const head = document.createElement("div");
+        head.className = "lead-head";
+        const name = document.createElement("strong");
+        name.textContent = l.name;
+        const time = document.createElement("small");
+        time.textContent = fmtDate(l.created_at);
+        head.append(name, time);
+
+        const phone = document.createElement("a");
+        phone.className = "lead-phone";
+        phone.href = "tel:" + l.phone;
+        phone.textContent = l.phone;
+
+        const addr = document.createElement("p");
+        addr.className = "lead-line";
+        addr.textContent = "Địa chỉ: " + l.address;
+
+        const svc = document.createElement("p");
+        svc.className = "lead-line";
+        svc.textContent = "Hạng mục: " + (l.services || []).map(function (s) { return LEAD_SERVICE[s] || s; }).join(", ");
+
+        const extra = [];
+        if (l.area) extra.push("Diện tích: " + l.area);
+        if (l.contact_time) extra.push("Gọi: " + l.contact_time);
+        const meta = document.createElement("p");
+        meta.className = "lead-line";
+        meta.textContent = extra.join(" · ");
+
+        const note = document.createElement("p");
+        note.className = "lead-line lead-note";
+        note.textContent = l.note ? "Ghi chú: " + l.note : "";
+
+        const actions = document.createElement("div");
+        actions.className = "lead-actions";
+        const select = document.createElement("select");
+        Object.keys(LEAD_STATUS).forEach(function (k) {
+          const o = document.createElement("option");
+          o.value = k;
+          o.textContent = LEAD_STATUS[k];
+          if (k === l.status) o.selected = true;
+          select.appendChild(o);
+        });
+        select.addEventListener("change", async function () {
+          try {
+            await api("/api/admin/leads/" + encodeURIComponent(l.id), {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ status: select.value }),
+            });
+          } catch (ex) {
+            alert(ex.message);
+            loadLeads();
+          }
+        });
+        actions.appendChild(select);
+
+        row.append(head, phone, addr, svc);
+        if (meta.textContent) row.appendChild(meta);
+        if (note.textContent) row.appendChild(note);
+        row.appendChild(actions);
+        box.appendChild(row);
+      });
+    } catch (ex) {
+      box.textContent = ex.message;
+    }
+  }
+
+  $("#leads-refresh").addEventListener("click", loadLeads);
 
   // Tự vào nếu đã đăng nhập trong phiên này
   if (pw) {

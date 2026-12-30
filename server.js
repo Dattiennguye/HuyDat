@@ -25,6 +25,8 @@ const upload = multer({
 });
 
 app.disable("x-powered-by");
+// Render đặt server sau một proxy: để lấy đúng IP khách khi giới hạn số lần gửi
+app.set("trust proxy", 1);
 app.use(express.json({ limit: "100kb" }));
 app.use(express.static(path.join(__dirname, "public"), { maxAge: "1d" }));
 
@@ -218,6 +220,115 @@ app.delete("/api/admin/projects/:id", requireAdmin, async (req, res) => {
   } catch (err) {
     console.error(err.message);
     res.status(500).json({ error: "Xóa không thành công" });
+  }
+});
+
+/* ---------- Đăng ký tư vấn (khách hàng) ---------- */
+
+const SERVICE_KEYS = ["tieu-canh-san-vuon", "ho-ca-koi", "doi-nui-non-bo", "bonsai", "khac"];
+const AREA_OPTIONS = ["", "Dưới 20m²", "20–50m²", "50–100m²", "Trên 100m²", "Chưa rõ"];
+const TIME_OPTIONS = ["", "Buổi sáng", "Buổi chiều", "Buổi tối", "Giờ nào cũng được"];
+const LEAD_STATUSES = ["moi", "da-lien-he", "da-xong"];
+
+// Giới hạn: tối đa 5 lần gửi trong 15 phút cho mỗi địa chỉ IP
+const leadHits = new Map();
+function leadRateLimited(ip) {
+  const now = Date.now();
+  const windowMs = 15 * 60 * 1000;
+  const list = (leadHits.get(ip) || []).filter((t) => now - t < windowMs);
+  if (list.length >= 5) {
+    leadHits.set(ip, list);
+    return true;
+  }
+  list.push(now);
+  leadHits.set(ip, list);
+  return false;
+}
+
+function cleanText(value, max) {
+  return String(value || "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max);
+}
+
+function normalizePhone(raw) {
+  let p = String(raw || "").replace(/[\s.\-()]/g, "");
+  if (p.startsWith("+84")) p = "0" + p.slice(3);
+  return /^0\d{9,10}$/.test(p) ? p : null;
+}
+
+app.post("/api/leads", async (req, res) => {
+  try {
+    const body = req.body || {};
+
+    // Bẫy spam: trường ẩn "website" phải để trống
+    if (body.website) return res.status(201).json({ ok: true });
+
+    if (leadRateLimited(req.ip)) {
+      return res.status(429).json({ error: "Bạn đã gửi nhiều lần. Vui lòng thử lại sau ít phút hoặc gọi 0358.168.406." });
+    }
+
+    const name = cleanText(body.name, 100);
+    const phone = normalizePhone(body.phone);
+    const address = cleanText(body.address, 300);
+    const area = cleanText(body.area, 30);
+    const contactTime = cleanText(body.contactTime, 30);
+    const note = cleanText(body.note, 1000);
+    const services = (Array.isArray(body.services) ? body.services : [])
+      .filter((s) => SERVICE_KEYS.includes(s))
+      .slice(0, SERVICE_KEYS.length);
+
+    if (name.length < 2) return res.status(400).json({ error: "Vui lòng nhập họ tên" });
+    if (!phone) return res.status(400).json({ error: "Số điện thoại chưa đúng (ví dụ 0358168406)" });
+    if (address.length < 5) return res.status(400).json({ error: "Vui lòng nhập địa chỉ công trình" });
+    if (services.length === 0) return res.status(400).json({ error: "Chọn ít nhất một hạng mục cần làm" });
+    if (!AREA_OPTIONS.includes(area)) return res.status(400).json({ error: "Diện tích không hợp lệ" });
+    if (!TIME_OPTIONS.includes(contactTime)) return res.status(400).json({ error: "Thời gian liên hệ không hợp lệ" });
+    if (body.consent !== true) return res.status(400).json({ error: "Vui lòng đồng ý để HUYDAT liên hệ tư vấn" });
+
+    if (!useSupabase) {
+      return res.status(503).json({ error: "Hệ thống chưa sẵn sàng lưu thông tin. Vui lòng gọi 0358.168.406." });
+    }
+
+    await sbFetch(`${SUPA_URL}/rest/v1/leads`, {
+      method: "POST",
+      headers: sbHeaders({ "Content-Type": "application/json", Prefer: "return=minimal" }),
+      body: JSON.stringify([{ name, phone, address, services, area, contact_time: contactTime, note, status: "moi" }]),
+    });
+    res.status(201).json({ ok: true });
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).json({ error: "Gửi không thành công. Vui lòng gọi 0358.168.406." });
+  }
+});
+
+app.get("/api/admin/leads", requireAdmin, async (req, res) => {
+  try {
+    if (!useSupabase) return res.json([]);
+    const r = await sbFetch(`${SUPA_URL}/rest/v1/leads?select=*&order=created_at.desc&limit=500`, {
+      headers: sbHeaders(),
+    });
+    res.json(await r.json());
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).json({ error: "Không tải được danh sách khách" });
+  }
+});
+
+app.patch("/api/admin/leads/:id", requireAdmin, async (req, res) => {
+  try {
+    if (!useSupabase) return res.status(503).json({ error: "Chưa cấu hình Supabase" });
+    const id = req.params.id;
+    const status = String((req.body || {}).status || "");
+    if (!/^[0-9a-f-]{36}$/i.test(id)) return res.status(400).json({ error: "ID không hợp lệ" });
+    if (!LEAD_STATUSES.includes(status)) return res.status(400).json({ error: "Trạng thái không hợp lệ" });
+    await sbFetch(`${SUPA_URL}/rest/v1/leads?id=eq.${id}`, {
+      method: "PATCH",
+      headers: sbHeaders({ "Content-Type": "application/json", Prefer: "return=minimal" }),
+      body: JSON.stringify({ status }),
+    });
+    res.json({ ok: true });
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).json({ error: "Cập nhật không thành công" });
   }
 });
 
