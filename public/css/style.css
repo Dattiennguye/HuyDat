@@ -298,7 +298,7 @@ em {
   background:
     radial-gradient(1200px 600px at 85% 15%, rgba(33, 160, 2, 0.22), transparent 60%),
     radial-gradient(900px 500px at 10% 90%, rgba(132, 182, 147, 0.18), transparent 60%),
-    linear-gradient(160deg, #197c3c 0%, #2a492f 52%, #1b2e22 100%);
+    linear-gradient(160deg, #22503a 0%, #1f3f2d 52%, #16281d 100%);
   overflow: hidden;
   isolation: isolate;
 }
@@ -1381,3 +1381,13 @@ em { color: var(--accent); }
 @media (prefers-reduced-motion: reduce) {
   .ambient span { animation: none; }
 }
+
+/* Hero: một họ màu xanh rêu duy nhất; nút chính trong hero dùng màu sáng để không bị chìm */
+.hero .btn-primary {
+  background: var(--paper);
+  border-color: var(--paper);
+  color: var(--moss-900);
+  box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.5);
+}
+.hero .btn-primary:hover { background: #fff; border-color: #fff; filter: none; }
+.hero .btn-ghost { border-color: rgba(246, 250, 249, 0.5); }
