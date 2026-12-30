@@ -3,7 +3,11 @@
    ========================================================== */
 
 :root {
-  --brand: #197c3c;
+  --accent: #197c3c;
+  --brand: var(--accent);
+  --glass: rgba(255, 255, 255, 0.58);
+  --glass-strong: rgba(255, 255, 255, 0.78);
+  --glass-line: rgba(255, 255, 255, 0.7);
   --leaf: #21a002;
   --sage: #84b693;
   --mist: #c3d8bf;
@@ -20,10 +24,10 @@
   --line: rgba(42, 73, 47, 0.14);
   --shadow-sm: 0 1px 2px rgba(27, 46, 34, 0.04), 0 10px 30px -18px rgba(27, 46, 34, 0.25);
   --shadow-md: 0 1px 2px rgba(27, 46, 34, 0.04), 0 22px 44px -24px rgba(27, 46, 34, 0.35);
-  --radius: 10px;
-  --radius-lg: 12px;
+  --radius: 14px;
+  --radius-lg: 20px;
   --serif: var(--sans);
-  --sans: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --sans: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
   --header-h: 72px;
 }
@@ -1290,4 +1294,90 @@ fieldset.invalid .chip-grid { outline: 1.5px solid var(--koi); outline-offset: 6
     scroll-behavior: auto !important;
   }
   .reveal { opacity: 1; transform: none; }
+}
+
+/* ==========================================================
+   Phong cách VIGO Lịch: kính mờ, màu theo mùa, màu trăng ban đêm
+   ========================================================== */
+
+html[data-season="xuan"] { --accent: #b9446f; }
+html[data-season="ha"]   { --accent: #197c3c; }
+html[data-season="thu"]  { --accent: #b8642a; }
+html[data-season="dong"] { --accent: #3f6e9a; }
+html[data-time="night"]  { --accent: #5b6fa3; }
+
+.btn-primary, .filter.active, .filter:hover, .chip:has(input:checked) {
+  transition: background-color 0.6s var(--ease), border-color 0.6s var(--ease), color 0.4s var(--ease);
+}
+
+/* Nền chuyển động phía sau toàn trang */
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--paper);
+}
+.ambient span {
+  position: absolute;
+  width: 62vmax;
+  height: 62vmax;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, var(--accent) 0%, transparent 62%);
+  opacity: 0.16;
+  will-change: transform;
+}
+.ambient span:nth-child(1) { top: -18vmax; left: -14vmax; animation: blob-a 38s ease-in-out infinite alternate; }
+.ambient span:nth-child(2) { bottom: -22vmax; right: -16vmax; opacity: 0.12; animation: blob-b 46s ease-in-out infinite alternate; }
+.ambient span:nth-child(3) { top: 30%; left: 40%; width: 46vmax; height: 46vmax; opacity: 0.08; animation: blob-c 54s ease-in-out infinite alternate; }
+
+@keyframes blob-a { to { transform: translate3d(12vmax, 8vmax, 0) scale(1.08); } }
+@keyframes blob-b { to { transform: translate3d(-10vmax, -6vmax, 0) scale(1.1); } }
+@keyframes blob-c { to { transform: translate3d(-8vmax, 10vmax, 0) scale(0.92); } }
+
+/* Kính mờ cho các thẻ và khung */
+.card,
+.project-card,
+.lead-form,
+.stat,
+.filter,
+.check {
+  background: var(--glass);
+  -webkit-backdrop-filter: saturate(170%) blur(18px);
+  backdrop-filter: saturate(170%) blur(18px);
+  border: 1px solid var(--glass-line);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 18px 40px -26px rgba(27, 46, 34, 0.35);
+}
+.project-card { background: var(--glass-strong); }
+.lead-form { background: var(--glass-strong); }
+.site-header {
+  background: rgba(246, 250, 249, 0.62);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+}
+
+/* Bo góc và nút kiểu iOS */
+.btn { border-radius: 999px; font-weight: 600; letter-spacing: 0; }
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 10px 24px -10px var(--accent);
+}
+.btn-primary:hover { background: var(--accent); filter: brightness(1.06); }
+.filter, .chip { font-weight: 500; }
+
+/* Đoạn văn và tiêu đề gọn hơn */
+h1, h2, h3 { font-weight: 650; }
+.eyebrow { color: var(--accent); }
+em { color: var(--accent); }
+.hero em { color: #d9f0df; }
+
+/* Trên điện thoại: thẻ bo lớn, kính đậm hơn để dễ đọc */
+@media (max-width: 640px) {
+  .card, .project-card, .lead-form { border-radius: 22px; background: var(--glass-strong); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient span { animation: none; }
 }

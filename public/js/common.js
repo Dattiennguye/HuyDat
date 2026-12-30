@@ -107,3 +107,21 @@
     if (!reduce) setInterval(update, 30000);
   }
 })();
+
+/* ===== Mùa và ban ngày/ban đêm cho toàn trang (màu chủ đạo) ===== */
+(function () {
+  var TZ = "Asia/Ho_Chi_Minh";
+  var parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: TZ, hour: "numeric", month: "numeric", hour12: false,
+  }).formatToParts(new Date());
+  var get = function (t) { return Number(parts.find(function (p) { return p.type === t; }).value); };
+  var month = get("month");
+  var hour = get("hour") % 24;
+  var forced = new URLSearchParams(location.search).get("mua");
+  var seasons = ["xuan", "ha", "thu", "dong"];
+  var season = seasons.indexOf(forced) >= 0 ? forced
+    : month <= 3 ? "xuan" : month <= 6 ? "ha" : month <= 9 ? "thu" : "dong";
+  var night = hour >= 18 || hour < 6;
+  document.documentElement.setAttribute("data-season", season);
+  document.documentElement.setAttribute("data-time", night ? "night" : "day");
+})();
