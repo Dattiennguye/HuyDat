@@ -332,6 +332,56 @@ app.patch("/api/admin/leads/:id", requireAdmin, async (req, res) => {
   }
 });
 
+app.patch("/api/admin/projects/:id", requireAdmin, async (req, res) => {
+  try {
+    if (!useSupabase) return res.status(503).json({ error: "Chưa cấu hình Supabase" });
+    const id = req.params.id;
+    if (!/^[0-9a-f-]{36}$/i.test(id)) return res.status(400).json({ error: "ID không hợp lệ" });
+    const b = req.body || {};
+    const patch = {};
+    if (typeof b.title === "string") {
+      const t = b.title.trim().slice(0, 200);
+      if (!t) return res.status(400).json({ error: "Tiêu đề không được để trống" });
+      patch.title = t;
+    }
+    if (typeof b.category === "string") {
+      if (!CATEGORIES.includes(b.category)) return res.status(400).json({ error: "Loại công trình không hợp lệ" });
+      patch.category = b.category;
+    }
+    if (typeof b.description === "string") patch.description = b.description.trim().slice(0, 4000);
+    if (typeof b.published === "boolean") patch.published = b.published;
+    if (Object.keys(patch).length === 0) return res.status(400).json({ error: "Không có gì để cập nhật" });
+
+    const r = await sbFetch(`${SUPA_URL}/rest/v1/projects?id=eq.${id}`, {
+      method: "PATCH",
+      headers: sbHeaders({ "Content-Type": "application/json", Prefer: "return=representation" }),
+      body: JSON.stringify(patch),
+    });
+    const [row] = await r.json();
+    if (!row) return res.status(404).json({ error: "Không tìm thấy công trình" });
+    res.json(toPublic(row));
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).json({ error: "Cập nhật không thành công" });
+  }
+});
+
+app.delete("/api/admin/leads/:id", requireAdmin, async (req, res) => {
+  try {
+    if (!useSupabase) return res.status(503).json({ error: "Chưa cấu hình Supabase" });
+    const id = req.params.id;
+    if (!/^[0-9a-f-]{36}$/i.test(id)) return res.status(400).json({ error: "ID không hợp lệ" });
+    await sbFetch(`${SUPA_URL}/rest/v1/leads?id=eq.${id}`, {
+      method: "DELETE",
+      headers: sbHeaders(),
+    });
+    res.json({ ok: true });
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).json({ error: "Xóa không thành công" });
+  }
+});
+
 // Lỗi upload (ví dụ file quá lớn)
 app.use((err, req, res, next) => {
   if (err instanceof multer.MulterError) {

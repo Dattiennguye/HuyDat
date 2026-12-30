@@ -4,73 +4,247 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#1b2e22" />
   <title>Quản trị | HUYDAT Garden</title>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/admin.css" />
+  <link rel="icon" href="/img/logo.png" type="image/png" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/admin.css?v=3" />
 </head>
 <body>
-  <header class="top">
-    <strong>HUYDAT Garden</strong>
-    <span>Quản trị công trình</span>
-    <button id="logout" class="link" hidden>Thoát</button>
-  </header>
 
-  <main class="wrap">
-    <!-- Đăng nhập -->
-    <section id="login-box" class="card narrow">
-      <h1>Đăng nhập</h1>
+  <!-- ===== Đăng nhập ===== -->
+  <section id="login-box" class="login">
+    <div class="login-card">
+      <img src="/img/logo.png" alt="HUYDAT Garden" class="login-logo" width="50" height="60" />
+      <h1>Quản trị HUYDAT Garden</h1>
+      <p class="muted">Nhập mật khẩu quản trị để tiếp tục</p>
       <form id="login-form">
-        <label>Mật khẩu quản trị
+        <label class="field">
+          <span>Mật khẩu</span>
           <input type="password" id="login-pw" autocomplete="current-password" required />
         </label>
-        <button type="submit" class="btn">Vào trang đăng</button>
+        <button type="submit" class="btn btn-block">Đăng nhập</button>
         <p id="login-err" class="err" hidden></p>
       </form>
-    </section>
+    </div>
+  </section>
 
-    <!-- Đăng bài -->
-    <section id="app-box" hidden>
-      <div class="card">
-        <h2>Đăng công trình mới</h2>
-        <form id="post-form">
-          <label>Loại công trình
-            <select id="category" required>
-              <option value="bonsai">Bonsai</option>
-              <option value="tieu-canh">Tiểu cảnh</option>
-              <option value="ca-canh">Cá cảnh</option>
-            </select>
-          </label>
-          <label>Tiêu đề
-            <input type="text" id="title" maxlength="200" placeholder="Ví dụ: Thi công hồ koi nhà anh Minh" required />
-          </label>
-          <label>Mô tả
-            <textarea id="description" rows="4" maxlength="4000" placeholder="Viết vài dòng về công trình..."></textarea>
-          </label>
-          <label class="file-pick">
-            <span>Chọn ảnh (tối đa 10 ảnh)</span>
-            <input type="file" id="photos" accept="image/*" multiple required />
-          </label>
-          <div id="previews" class="previews"></div>
-          <button type="submit" class="btn" id="submit-btn">Đăng công trình</button>
-          <p id="post-msg" class="msg" hidden></p>
-        </form>
-      </div>
-
-      <div class="card">
-        <h2>Khách đăng ký tư vấn</h2>
-        <div class="leads-bar">
-          <button id="leads-refresh" class="link" type="button">Tải lại</button>
+  <!-- ===== Ứng dụng quản trị ===== -->
+  <div id="app-box" class="shell" hidden>
+    <aside class="side" aria-label="Menu quản trị">
+      <div class="side-brand">
+        <img src="/img/logo.png" alt="" width="34" height="41" />
+        <div>
+          <strong>HUYDAT</strong>
+          <small>Quản trị</small>
         </div>
-        <div id="leads"></div>
       </div>
-
-      <div class="card">
-        <h2>Công trình đã đăng</h2>
-        <div id="list"></div>
+      <nav class="menu" id="menu">
+        <a href="#tong-quan" data-tab="tong-quan">Tổng quan</a>
+        <a href="#khach" data-tab="khach">Khách tư vấn <b class="badge" id="badge-leads" hidden></b></a>
+        <a href="#cong-trinh" data-tab="cong-trinh">Công trình</a>
+        <a href="#cai-dat" data-tab="cai-dat">Cài đặt</a>
+      </nav>
+      <div class="side-foot">
+        <a class="link-plain" href="/" target="_blank" rel="noopener">Xem trang web ↗</a>
+        <button id="logout" class="link-plain" type="button">Đăng xuất</button>
       </div>
-    </section>
-  </main>
+    </aside>
 
-  <script src="/js/admin.js"></script>
+    <main class="main">
+
+      <!-- Tổng quan -->
+      <section class="panel" data-panel="tong-quan">
+        <header class="page-head">
+          <div>
+            <p class="eyebrow">Tổng quan</p>
+            <h1>Xin chào, đây là tình hình hôm nay</h1>
+          </div>
+          <button class="btn btn-ghost" type="button" data-refresh>Tải lại</button>
+        </header>
+        <div class="stats">
+          <article class="stat">
+            <span>Khách mới chưa liên hệ</span>
+            <strong id="st-new">–</strong>
+          </article>
+          <article class="stat">
+            <span>Tổng khách đăng ký</span>
+            <strong id="st-leads">–</strong>
+          </article>
+          <article class="stat">
+            <span>Công trình đang hiện</span>
+            <strong id="st-pub">–</strong>
+          </article>
+          <article class="stat">
+            <span>Tổng công trình</span>
+            <strong id="st-all">–</strong>
+          </article>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>Khách đăng ký gần đây</h2>
+            <a href="#khach" class="link">Xem tất cả →</a>
+          </div>
+          <div id="recent-leads" class="list"></div>
+        </div>
+      </section>
+
+      <!-- Khách tư vấn -->
+      <section class="panel" data-panel="khach" hidden>
+        <header class="page-head">
+          <div>
+            <p class="eyebrow">Khách tư vấn</p>
+            <h1>Danh sách khách đăng ký</h1>
+          </div>
+          <div class="head-actions">
+            <button class="btn btn-ghost" type="button" id="leads-export">Xuất CSV</button>
+            <button class="btn btn-ghost" type="button" data-refresh>Tải lại</button>
+          </div>
+        </header>
+        <div class="toolbar">
+          <div class="chips" id="lead-filters" role="group" aria-label="Lọc theo trạng thái">
+            <button type="button" class="chip is-on" data-filter="all">Tất cả <span></span></button>
+            <button type="button" class="chip" data-filter="moi">Mới <span></span></button>
+            <button type="button" class="chip" data-filter="da-lien-he">Đã liên hệ <span></span></button>
+            <button type="button" class="chip" data-filter="da-xong">Đã xong <span></span></button>
+          </div>
+          <input type="search" id="lead-search" class="search" placeholder="Tìm theo tên, số điện thoại, địa chỉ..." autocomplete="off" />
+        </div>
+        <div id="leads" class="list"></div>
+      </section>
+
+      <!-- Công trình -->
+      <section class="panel" data-panel="cong-trinh" hidden>
+        <header class="page-head">
+          <div>
+            <p class="eyebrow">Công trình</p>
+            <h1>Đăng và quản lý công trình</h1>
+          </div>
+        </header>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <h2>Đăng công trình mới</h2>
+            </div>
+            <form id="post-form" class="form">
+              <label class="field">
+                <span>Loại công trình</span>
+                <select id="category" required>
+                  <option value="bonsai">Bonsai</option>
+                  <option value="tieu-canh">Tiểu cảnh</option>
+                  <option value="ca-canh">Cá cảnh</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Tiêu đề</span>
+                <input type="text" id="title" maxlength="200" placeholder="Ví dụ: Thi công hồ koi nhà anh Minh" required />
+              </label>
+              <label class="field">
+                <span>Mô tả</span>
+                <textarea id="description" rows="4" maxlength="4000" placeholder="Viết vài dòng về công trình..."></textarea>
+              </label>
+              <label class="field">
+                <span>Ảnh (tối đa 10 ảnh)</span>
+                <input type="file" id="photos" accept="image/*" multiple required />
+              </label>
+              <div id="previews" class="previews"></div>
+              <button type="submit" class="btn btn-block" id="submit-btn">Đăng công trình</button>
+              <p id="post-msg" class="msg" hidden></p>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Công trình đã đăng</h2>
+              <button class="btn btn-ghost btn-sm" type="button" data-refresh>Tải lại</button>
+            </div>
+            <div class="chips chips-sm" id="project-filters" role="group" aria-label="Lọc công trình">
+              <button type="button" class="chip is-on" data-pfilter="all">Tất cả</button>
+              <button type="button" class="chip" data-pfilter="bonsai">Bonsai</button>
+              <button type="button" class="chip" data-pfilter="tieu-canh">Tiểu cảnh</button>
+              <button type="button" class="chip" data-pfilter="ca-canh">Cá cảnh</button>
+            </div>
+            <div id="list" class="list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Cài đặt -->
+      <section class="panel" data-panel="cai-dat" hidden>
+        <header class="page-head">
+          <div>
+            <p class="eyebrow">Cài đặt</p>
+            <h1>Thông tin và hướng dẫn</h1>
+          </div>
+        </header>
+        <div class="grid-2">
+          <div class="card">
+            <h2>Thông tin liên hệ đang hiển thị</h2>
+            <ul class="info-list">
+              <li><span>Điện thoại</span><strong>0358.168.406</strong></li>
+              <li><span>Địa chỉ</span><strong>Số 10 Phúc Đậu, Thượng Phúc, Hà Nội</strong></li>
+              <li><span>Trang web</span><a href="/" target="_blank" rel="noopener">huydat-garden.onrender.com</a></li>
+            </ul>
+            <p class="muted small">Muốn đổi số điện thoại hoặc địa chỉ, nhờ người phát triển cập nhật trong mã nguồn.</p>
+          </div>
+          <div class="card">
+            <h2>Đổi mật khẩu quản trị</h2>
+            <ol class="steps">
+              <li>Vào Render → dịch vụ <b>huydat-garden</b> → <b>Environment</b>.</li>
+              <li>Sửa giá trị <b>ADMIN_PASSWORD</b> thành mật khẩu mới rồi bấm <b>Save</b>.</li>
+              <li>Render sẽ tự khởi động lại. Đăng nhập lại bằng mật khẩu mới.</li>
+            </ol>
+          </div>
+          <div class="card">
+            <h2>Lưu ý bảo mật</h2>
+            <ul class="bullets">
+              <li>Không gửi mật khẩu hoặc khóa Supabase qua chat hay ảnh chụp màn hình.</li>
+              <li>Nếu lỡ lộ khóa, vào Supabase → Project Settings → API để tạo khóa mới, rồi cập nhật trên Render.</li>
+              <li>Đăng xuất khi dùng máy công cộng.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+  </div>
+
+  <!-- Hộp thoại sửa công trình -->
+  <dialog id="edit-dlg" class="dlg">
+    <form id="edit-form" class="form" method="dialog">
+      <div class="card-head">
+        <h2>Sửa công trình</h2>
+        <button type="button" class="link-plain" id="edit-close" aria-label="Đóng">✕</button>
+      </div>
+      <label class="field">
+        <span>Tiêu đề</span>
+        <input type="text" id="edit-title" maxlength="200" required />
+      </label>
+      <label class="field">
+        <span>Loại công trình</span>
+        <select id="edit-category">
+          <option value="bonsai">Bonsai</option>
+          <option value="tieu-canh">Tiểu cảnh</option>
+          <option value="ca-canh">Cá cảnh</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Mô tả</span>
+        <textarea id="edit-description" rows="5" maxlength="4000"></textarea>
+      </label>
+      <label class="switch">
+        <input type="checkbox" id="edit-published" />
+        <span>Hiện trên web</span>
+      </label>
+      <p id="edit-msg" class="msg err" hidden></p>
+      <div class="dlg-actions">
+        <button type="button" class="btn btn-ghost" id="edit-cancel">Hủy</button>
+        <button type="submit" class="btn" id="edit-save">Lưu thay đổi</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/js/admin.js?v=3"></script>
 </body>
 </html>
