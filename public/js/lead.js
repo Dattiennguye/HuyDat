@@ -16,48 +16,42 @@
     el.setAttribute("aria-invalid", invalid ? "true" : "false");
   }
 
-  // Kiểm tra nhanh phía trình duyệt; máy chủ vẫn kiểm tra lại
+  // Kiểm tra nhanh phía trình duyệt; máy chủ vẫn kiểm tra lại.
+  // Lỗi được báo theo đúng thứ tự trên form: họ tên → điện thoại → địa chỉ → hạng mục → đồng ý.
   function validate() {
     var name = form.elements.name;
     var phone = form.elements.phone;
     var address = form.elements.address;
     var consent = form.elements.consent;
-    var services = form.querySelectorAll('input[name="services"]:checked');
+    var fieldset = form.querySelector("fieldset.checks");
+    var servicesChecked = form.querySelectorAll('input[name="services"]:checked').length > 0;
 
     var phoneOk = /^(0|\+84)[\s.\-()]*\d[\d\s.\-()]{7,12}$/.test(phone.value.trim());
-    var checks = [
-      [name, name.value.trim().length >= 2],
-      [phone, phoneOk],
-      [address, address.value.trim().length >= 5],
-      [consent, consent.checked],
+
+    var steps = [
+      { el: name, ok: name.value.trim().length >= 2, msg: "Vui lòng nhập họ tên" },
+      { el: phone, ok: phoneOk, msg: "Số điện thoại chưa đúng (ví dụ 0358168406)" },
+      { el: address, ok: address.value.trim().length >= 5, msg: "Vui lòng nhập địa chỉ công trình" },
+      { el: fieldset, ok: servicesChecked, msg: "Chọn ít nhất một hạng mục cần làm", services: true },
+      { el: consent, ok: consent.checked, msg: "Vui lòng đồng ý để HUYDAT liên hệ tư vấn" },
     ];
 
-    var firstBad = null;
-    checks.forEach(function (c) {
-      markInvalid(c[0], !c[1]);
-      if (!c[1] && !firstBad) firstBad = c[0];
+    // Đánh dấu tất cả ô lỗi, nhưng chỉ báo và focus vào lỗi đầu tiên
+    var first = null;
+    steps.forEach(function (st) {
+      if (st.services) {
+        fieldset.classList.toggle("invalid", !st.ok);
+      } else {
+        markInvalid(st.el, !st.ok);
+      }
+      if (!st.ok && !first) first = st;
     });
 
-    var servicesOk = services.length > 0;
-    var fieldset = form.querySelector("fieldset.checks");
-    fieldset.classList.toggle("invalid", !servicesOk);
-    if (!servicesOk && !firstBad) firstBad = fieldset.querySelector("input");
-
-    if (firstBad) {
-      var labels = {
-        name: "Vui lòng nhập họ tên",
-        phone: "Số điện thoại chưa đúng (ví dụ 0358168406)",
-        address: "Vui lòng nhập địa chỉ công trình",
-        consent: "Vui lòng đồng ý để HUYDAT liên hệ tư vấn",
-      };
-      var message = !servicesOk
-        ? "Chọn ít nhất một hạng mục cần làm"
-        : labels[firstBad.name] || "Vui lòng kiểm tra lại thông tin";
-      showMsg(message, false);
-      firstBad.focus();
-      return false;
-    }
-    return true;
+    if (!first) return true;
+    showMsg(first.msg, false);
+    var target = first.services ? fieldset.querySelector("input") : first.el;
+    target.focus();
+    return false;
   }
 
   // Bỏ đánh dấu lỗi khi người dùng sửa
@@ -65,7 +59,9 @@
     if (e.target.matches && e.target.matches("input, textarea, select")) {
       markInvalid(e.target, false);
     }
-    if (e.target.name === "services") form.querySelector("fieldset.checks").classList.remove("invalid");
+    if (e.target.name === "services") {
+      form.querySelector("fieldset.checks").classList.remove("invalid");
+    }
   });
 
   form.addEventListener("submit", function (e) {

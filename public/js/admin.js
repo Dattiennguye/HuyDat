@@ -13,6 +13,16 @@
     "khac": "Hạng mục khác",
   };
   const STATUS = { "moi": "Mới", "da-lien-he": "Đã liên hệ", "da-xong": "Đã xong" };
+  const AREA = {
+    "under-20": "Dưới 20m²", "20-50": "20–50m²", "50-100": "50–100m²",
+    "over-100": "Trên 100m²", "unknown": "Chưa rõ",
+    "Dưới 20m²": "Dưới 20m²", "20–50m²": "20–50m²", "50–100m²": "50–100m²",
+    "Trên 100m²": "Trên 100m²", "Chưa rõ": "Chưa rõ",
+  };
+  const TIME = {
+    "morning": "Buổi sáng", "afternoon": "Buổi chiều", "evening": "Buổi tối", "anytime": "Giờ nào cũng được",
+    "Buổi sáng": "Buổi sáng", "Buổi chiều": "Buổi chiều", "Buổi tối": "Buổi tối", "Giờ nào cũng được": "Giờ nào cũng được",
+  };
   const TABS = ["tong-quan", "khach", "cong-trinh", "cai-dat"];
 
   let pw = sessionStorage.getItem(KEY) || "";
@@ -188,8 +198,8 @@
     info.appendChild(el("p", null, "📍 " + l.address));
     info.appendChild(el("p", null, "🌿 " + ((l.services || []).map(function (s) { return SERVICE[s] || s; }).join(", ") || "—")));
     const extra = [];
-    if (l.area) extra.push("Diện tích: " + l.area);
-    if (l.contact_time) extra.push("Gọi: " + l.contact_time);
+    if (l.area) extra.push("Diện tích: " + (AREA[l.area] || l.area));
+    if (l.contact_time) extra.push("Gọi: " + (TIME[l.contact_time] || l.contact_time));
     if (extra.length) info.appendChild(el("p", "muted", extra.join(" · ")));
     if (l.note) info.appendChild(el("p", "note", "“" + l.note + "”"));
     row.appendChild(info);
@@ -311,8 +321,8 @@
         l.phone,
         l.address,
         (l.services || []).map(function (s) { return SERVICE[s] || s; }).join("; "),
-        l.area,
-        l.contact_time,
+        AREA[l.area] || l.area || "",
+        TIME[l.contact_time] || l.contact_time || "",
         l.note,
         STATUS[l.status] || "Mới",
       ]);

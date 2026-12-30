@@ -8,6 +8,9 @@
   <meta property="og:title" content="HUYDAT Garden | Bonsai · Tiểu cảnh · Cá cảnh" />
   <meta property="og:description" content="Thi công tiểu cảnh, hồ koi và đồi núi non bộ. Tư vấn miễn phí tại nhà." />
   <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://huydat-garden.onrender.com/" />
+  <meta property="og:image" content="https://huydat-garden.onrender.com/img/logo.png" />
+  <meta property="og:locale" content="vi_VN" />
   <meta name="theme-color" content="#1b2e22" />
   <link rel="icon" href="/img/logo.png" type="image/png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -239,21 +242,21 @@
               <label for="lead-area">Diện tích ước tính</label>
               <select id="lead-area" name="area">
                 <option value="">Chọn (không bắt buộc)</option>
-                <option>Dưới 20m²</option>
-                <option>20–50m²</option>
-                <option>50–100m²</option>
-                <option>Trên 100m²</option>
-                <option>Chưa rõ</option>
+                <option value="under-20">Dưới 20m²</option>
+                <option value="20-50">20–50m²</option>
+                <option value="50-100">50–100m²</option>
+                <option value="over-100">Trên 100m²</option>
+                <option value="unknown">Chưa rõ</option>
               </select>
             </div>
             <div class="field">
               <label for="lead-time">Thời gian thuận tiện gọi</label>
               <select id="lead-time" name="contactTime">
                 <option value="">Chọn (không bắt buộc)</option>
-                <option>Buổi sáng</option>
-                <option>Buổi chiều</option>
-                <option>Buổi tối</option>
-                <option>Giờ nào cũng được</option>
+                <option value="morning">Buổi sáng</option>
+                <option value="afternoon">Buổi chiều</option>
+                <option value="evening">Buổi tối</option>
+                <option value="anytime">Giờ nào cũng được</option>
               </select>
             </div>
           </div>

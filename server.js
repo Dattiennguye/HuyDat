@@ -28,6 +28,17 @@ app.disable("x-powered-by");
 // Render đặt server sau một proxy: để lấy đúng IP khách khi giới hạn số lần gửi
 app.set("trust proxy", 1);
 app.use(express.json({ limit: "100kb" }));
+
+// Header bảo mật cơ bản cho mọi phản hồi
+app.use((req, res, next) => {
+  res.set({
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",
+  });
+  next();
+});
 app.use(express.static(path.join(__dirname, "public"), { maxAge: "1d" }));
 
 /* ---------- Helpers ---------- */
@@ -69,15 +80,40 @@ function readLocalProjects() {
   }
 }
 
+// Khóa tạm đăng nhập quản trị: 5 lần sai trong 15 phút thì chặn IP đó 15 phút
+const loginFails = new Map();
+const LOGIN_MAX = 5;
+const LOGIN_WINDOW = 15 * 60 * 1000;
+
+function loginBlocked(ip) {
+  const rec = loginFails.get(ip);
+  if (!rec) return 0;
+  if (Date.now() - rec.first > LOGIN_WINDOW) { loginFails.delete(ip); return 0; }
+  return rec.count >= LOGIN_MAX ? Math.ceil((rec.first + LOGIN_WINDOW - Date.now()) / 60000) : 0;
+}
+
 function requireAdmin(req, res, next) {
   if (!ADMIN_PASSWORD) {
     return res.status(503).json({ error: "Chưa đặt ADMIN_PASSWORD trên Render" });
+  }
+  const wait = loginBlocked(req.ip);
+  if (wait > 0) {
+    return res.status(429).json({ error: `Nhập sai quá nhiều lần. Thử lại sau khoảng ${wait} phút.` });
   }
   const given = req.get("x-admin-password") || "";
   const a = Buffer.from(given);
   const b = Buffer.from(ADMIN_PASSWORD);
   const ok = a.length === b.length && crypto.timingSafeEqual(a, b);
-  if (!ok) return res.status(401).json({ error: "Sai mật khẩu" });
+  if (!ok) {
+    const rec = loginFails.get(req.ip);
+    if (!rec || Date.now() - rec.first > LOGIN_WINDOW) {
+      loginFails.set(req.ip, { count: 1, first: Date.now() });
+    } else {
+      rec.count += 1;
+    }
+    return res.status(401).json({ error: "Sai mật khẩu" });
+  }
+  loginFails.delete(req.ip);
   next();
 }
 
@@ -226,8 +262,9 @@ app.delete("/api/admin/projects/:id", requireAdmin, async (req, res) => {
 /* ---------- Đăng ký tư vấn (khách hàng) ---------- */
 
 const SERVICE_KEYS = ["tieu-canh-san-vuon", "ho-ca-koi", "doi-nui-non-bo", "bonsai", "khac"];
-const AREA_OPTIONS = ["", "Dưới 20m²", "20–50m²", "50–100m²", "Trên 100m²", "Chưa rõ"];
-const TIME_OPTIONS = ["", "Buổi sáng", "Buổi chiều", "Buổi tối", "Giờ nào cũng được"];
+// Giá trị cố định (không dấu, không khoảng trắng) để API ổn định và dễ lọc
+const AREA_OPTIONS = ["", "under-20", "20-50", "50-100", "over-100", "unknown"];
+const TIME_OPTIONS = ["", "morning", "afternoon", "evening", "anytime"];
 const LEAD_STATUSES = ["moi", "da-lien-he", "da-xong"];
 
 // Giới hạn: tối đa 5 lần gửi trong 15 phút cho mỗi địa chỉ IP
@@ -245,8 +282,16 @@ function leadRateLimited(ip) {
   return false;
 }
 
+function siteUrl(req) {
+  if (process.env.SITE_URL) return process.env.SITE_URL.replace(/\/$/, "");
+  return `${req.protocol}://${req.get("host")}`;
+}
+
 function cleanText(value, max) {
-  return String(value || "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max);
+  return String(value || "")
+    .replace(/[\u0000-\u001f<>]/g, " ")
+    .trim()
+    .slice(0, max);
 }
 
 function normalizePhone(raw) {
@@ -398,6 +443,36 @@ app.get("/admin", (req, res) => {
 
 app.get("/cong-trinh/:id", (req, res) => {
   res.sendFile(path.join(__dirname, "public", "cong-trinh.html"));
+});
+
+app.get("/robots.txt", (req, res) => {
+  const site = siteUrl(req);
+  res.type("text/plain").send(`User-agent: *\nDisallow: /admin\nAllow: /\n\nSitemap: ${site}/sitemap.xml\n`);
+});
+
+app.get("/sitemap.xml", async (req, res) => {
+  try {
+    const site = siteUrl(req);
+    let rows;
+    if (useSupabase) {
+      const r = await sbFetch(`${SUPA_URL}/rest/v1/projects?select=id,created_at&published=eq.true&order=created_at.desc`, {
+        headers: sbHeaders(),
+      });
+      rows = await r.json();
+    } else {
+      rows = readLocalProjects().filter((p) => p.published !== false);
+    }
+    const urls = [`${site}/`].concat(
+      rows.map((p) => `${site}/cong-trinh/${p.id}`)
+    );
+    const body = urls.map((u) => `  <url><loc>${u}</loc></url>`).join("\n");
+    res.type("application/xml").send(
+      `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`
+    );
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).type("text/plain").send("Không tạo được sitemap");
+  }
 });
 
 app.get("*", (req, res) => {
