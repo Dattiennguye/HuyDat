@@ -103,6 +103,29 @@ app.get("/api/projects", async (req, res) => {
   }
 });
 
+// Chi tiết một công trình
+app.get("/api/projects/:id", async (req, res) => {
+  try {
+    const id = String(req.params.id || "");
+    let row;
+    if (useSupabase) {
+      if (!/^[0-9a-f-]{36}$/i.test(id)) return res.status(404).json({ error: "Không tìm thấy" });
+      const r = await sbFetch(
+        `${SUPA_URL}/rest/v1/projects?select=*&published=eq.true&id=eq.${id}`,
+        { headers: sbHeaders() }
+      );
+      [row] = await r.json();
+    } else {
+      row = readLocalProjects().find((p) => p && p.id === id && p.published !== false);
+    }
+    if (!row) return res.status(404).json({ error: "Không tìm thấy" });
+    res.json(toPublic(row));
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).json({ error: "Không tải được công trình" });
+  }
+});
+
 app.get("/healthz", (req, res) => res.send("ok"));
 
 /* ---------- Admin API ---------- */
@@ -210,6 +233,10 @@ app.use((err, req, res, next) => {
 
 app.get("/admin", (req, res) => {
   res.sendFile(path.join(__dirname, "public", "admin.html"));
+});
+
+app.get("/cong-trinh/:id", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "cong-trinh.html"));
 });
 
 app.get("*", (req, res) => {
