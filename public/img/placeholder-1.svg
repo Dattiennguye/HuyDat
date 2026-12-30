@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ece4d3"/>
+      <stop offset="1" stop-color="#55695b"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#g)"/>
+  <ellipse cx="400" cy="470" rx="220" ry="40" fill="#2e3d33" opacity="0.5"/>
+  <path d="M400 460 V300" stroke="#2e3d33" stroke-width="10" fill="none"/>
+  <ellipse cx="330" cy="250" rx="110" ry="60" fill="#2e3d33" opacity="0.8"/>
+  <ellipse cx="470" cy="220" rx="100" ry="55" fill="#2e3d33" opacity="0.8"/>
+  <text x="400" y="550" text-anchor="middle" font-family="serif" font-size="28" fill="#1c2620">Ảnh mẫu</text>
+</svg>

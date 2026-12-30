@@ -1,0 +1,20 @@
+[
+  {
+    "id": "sample-bonsai-01",
+    "title": "Tiểu cảnh bonsai sân vườn (mẫu)",
+    "category": "bonsai",
+    "date": "2026-12-01",
+    "image": "/img/placeholder-1.svg",
+    "description": "Ví dụ công trình. Thay bằng ảnh và mô tả thật của bạn.",
+    "published": true
+  },
+  {
+    "id": "sample-aqua-01",
+    "title": "Hồ cá cảnh phong thủy (mẫu)",
+    "category": "ca-canh",
+    "date": "2026-11-15",
+    "image": "/img/placeholder-2.svg",
+    "description": "Ví dụ công trình. Thay bằng ảnh và mô tả thật của bạn.",
+    "published": true
+  }
+]

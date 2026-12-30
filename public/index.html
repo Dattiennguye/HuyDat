@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HUYDAT Garden | Bonsai & Cá cảnh</title>
+  <meta name="description" content="HUYDAT Garden - thiết kế và chăm sóc bonsai, tiểu cảnh và hồ cá cảnh." />
+  <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Be+Vietnam+Pro:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <a href="#top" class="brand" aria-label="HUYDAT Garden">
+      <img src="/img/logo.svg" alt="" width="40" height="40" />
+      <span>HUYDAT <em>Garden</em></span>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="#gioi-thieu">Giới thiệu</a>
+      <a href="#dich-vu">Dịch vụ</a>
+      <a href="#cong-trinh">Công trình</a>
+      <a href="#lien-he">Liên hệ</a>
+    </nav>
+    <button class="menu-toggle" aria-label="Mở menu" aria-expanded="false" aria-controls="nav">
+      <span></span><span></span>
+    </button>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-inner">
+        <p class="eyebrow">Bonsai · Tiểu cảnh · Cá cảnh</p>
+        <h1>Một khoảng xanh <em>tĩnh lặng</em> ngay trong nhà bạn</h1>
+        <p class="lead">Chúng tôi thiết kế và chăm sóc những cây bonsai, tiểu cảnh và hồ cá cho người yêu thiên nhiên, để mỗi ngày ở nhà đều có một chút thong thả.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#cong-trinh">Xem công trình</a>
+          <a class="btn btn-ghost" href="#lien-he">Liên hệ tư vấn</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="gioi-thieu" class="section about">
+      <div class="container two-col">
+        <div>
+          <p class="eyebrow">Giới thiệu</p>
+          <h2>Nghề chăm cây, <em>chậm rãi</em> và tỉ mỉ</h2>
+        </div>
+        <div>
+          <p>HUYDAT Garden làm việc theo tinh thần của người chơi cây lâu năm: kiên nhẫn, quan sát và tôn trọng nhịp sống của từng cây. Mỗi công trình đều được cân nhắc về bố cục, ánh sáng, chất liệu và cảm giác khi đứng trước nó.</p>
+          <p>Dù bạn mới bắt đầu hay đã có một bộ sưu tập, chúng tôi luôn sẵn sàng đồng hành.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="dich-vu" class="section services">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Dịch vụ</p>
+          <h2>Ba điều chúng tôi làm <em>thật tâm</em></h2>
+        </div>
+        <div class="service-grid">
+          <article class="card">
+            <h3>Bonsai</h3>
+            <p>Tạo hình, chăm sóc và tư vấn chọn cây cho người mới và người chơi lâu năm.</p>
+          </article>
+          <article class="card">
+            <h3>Tiểu cảnh</h3>
+            <p>Thiết kế tiểu cảnh sân vườn, ban công và không gian trong nhà với đá, nước và cây xanh.</p>
+          </article>
+          <article class="card">
+            <h3>Hồ cá cảnh</h3>
+            <p>Thi công, cân bằng hệ sinh thái và bảo trì hồ cá, bể thủy sinh theo phong cách tối giản.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="cong-trinh" class="section works">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Công trình</p>
+          <h2>Những khoảng xanh <em>đã hoàn thành</em></h2>
+        </div>
+        <div class="filters" role="group" aria-label="Lọc công trình">
+          <button class="filter active" data-filter="all">Tất cả</button>
+          <button class="filter" data-filter="bonsai">Bonsai</button>
+          <button class="filter" data-filter="tieu-canh">Tiểu cảnh</button>
+          <button class="filter" data-filter="ca-canh">Cá cảnh</button>
+        </div>
+        <div id="project-grid" class="project-grid" aria-live="polite"></div>
+        <p id="project-empty" class="empty" hidden>Chưa có công trình nào được đăng.</p>
+      </div>
+    </section>
+
+    <section id="lien-he" class="section contact">
+      <div class="container contact-inner">
+        <p class="eyebrow">Liên hệ</p>
+        <h2>Bạn có một góc nhỏ <em>cần chăm sóc</em>?</h2>
+        <p>Nhắn cho chúng tôi để cùng trò chuyện về cây, hồ và không gian của bạn.</p>
+        <ul class="contact-list">
+          <li><span>Điện thoại</span> <a href="tel:0000000000">0000 000 000</a></li>
+          <li><span>Email</span> <a href="mailto:hello@example.com">hello@example.com</a></li>
+          <li><span>Địa chỉ</span> Cập nhật sau</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© <span id="year"></span> HUYDAT Garden. Tĩnh lặng, từ một chậu cây nhỏ.</p>
+  </footer>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>

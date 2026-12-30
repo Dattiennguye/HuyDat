@@ -1,0 +1,16 @@
+{
+  "name": "huydat-garden",
+  "version": "0.1.0",
+  "description": "HUYDAT Garden - website bonsai & cá cảnh",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
