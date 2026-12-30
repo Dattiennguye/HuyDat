@@ -333,18 +333,98 @@ em {
 }
 .scene .layer,
 .scene .mist,
-.scene .sun,
-.scene .petal {
+.scene .petal,
+.scene .cloud {
   will-change: transform;
   backface-visibility: hidden;
 }
 .scene .layer-far path { fill-opacity: 0.16; }
+
+/* ---- Theo mùa: bảng màu đổi theo mùa (JS gán data-season) ---- */
+.scene {
+  --far: #84b693;
+  --far-peak: #e9f0e8;
+  --mid: #2a492f;
+  --near: #1b2e22;
+  --pine: #14231a;
+  --mist: #e9f0e8;
+  --sun: #fff8dc;
+  --moon: #e8eef5;
+  --petal: #ffe27a;
+  --cloud-o: 0.14;
+  --cloud-blur: 1;
+}
+.scene[data-season="xuan"] {
+  --far: #bfe0c2; --far-peak: #fbeef3; --mid: #4d7a57; --near: #2b4a36; --pine: #1d3326;
+  --mist: #fbeef3; --sun: #fff1f5; --petal: #f7b1c7; --cloud-o: 0.22;
+}
+.scene[data-season="ha"] {
+  --far: #84b693; --far-peak: #e9f0e8; --mid: #2a492f; --near: #1b2e22; --pine: #14231a;
+  --mist: #e9f0e8; --sun: #fff6cf; --petal: #ffe66d; --cloud-o: 0.16;
+}
+.scene[data-season="thu"] {
+  --far: #d89a5c; --far-peak: #f5e2c6; --mid: #7d4f2c; --near: #4a2f1d; --pine: #322014;
+  --mist: #f4e1c4; --sun: #ffd68a; --petal: #e27a2c; --cloud-o: 0.18;
+}
+.scene[data-season="dong"] {
+  --far: #bccfdd; --far-peak: #ffffff; --mid: #56697a; --near: #2b3b46; --pine: #1d2a33;
+  --mist: #f4f8fb; --sun: #eef6ff; --moon: #f1f6ff; --petal: #ffffff; --cloud-o: 0.34;
+}
+
+.scene .layer-far path:first-child { fill: var(--far); }
+.scene .layer-far path:nth-child(2) { fill: var(--far-peak); }
+.scene .hill-mid { fill: var(--mid); }
+.scene .hill-near { fill: var(--near); }
+.scene .pines { fill: var(--pine); }
+.scene .sun-core { fill: var(--sun); fill-opacity: 0.9; }
+.scene .glow-stop, .scene .glow-stop-mid { stop-color: var(--sun); }
+.scene .mist-stop { stop-color: var(--mist); }
+.scene .moon-stop { stop-color: var(--moon); }
+.scene .moon-core { fill: var(--moon); }
+.scene .crater { fill: #9aa7b4; fill-opacity: 0.35; }
+.scene .petal { fill: var(--petal); }
+.scene .cloud { fill: #ffffff; fill-opacity: var(--cloud-o); }
+.scene .rays { fill: none; stroke: var(--sun); stroke-width: 3; stroke-dasharray: 6 14; stroke-linecap: round; opacity: 0.55; transform-box: view-box; transform-origin: 0 0; animation: rays-spin 40s linear infinite; }
+
+/* Mặt trời / mặt trăng: vị trí do JS đặt theo giờ thực; CSS chỉ làm hiệu ứng nhẹ */
+.scene .celestial { transition: opacity 1.5s ease; }
+.scene .sun { animation: glow-pulse 7s ease-in-out infinite; }
+.scene .moon-glow { animation: glow-pulse 9s ease-in-out infinite; }
+.scene .night-veil { transition: opacity 2s ease; }
+.scene .cloud { animation: cloud-drift 90s ease-in-out infinite alternate; }
+.scene .cloud.c1 { transform-box: view-box; }
+.scene .cloud.c2 { animation-duration: 120s; animation-direction: alternate-reverse; }
+
+/* Mỗi mùa có chuyển động riêng cho các hạt nhỏ */
+.scene[data-season="xuan"] .petal { animation-duration: 14s; }
+.scene[data-season="thu"] .petal { animation-duration: 12s; }
+.scene[data-season="dong"] .petal { animation-duration: 28s; }
+.scene[data-season="ha"] .petal { animation: firefly 8s ease-in-out infinite; }
+.scene[data-season="ha"] .petal:nth-child(n+5) { animation-duration: 11s; }
+.scene[data-season="ha"] .petal:nth-child(n+5) { animation-name: firefly; }
+
+@keyframes rays-spin { to { transform: rotate(360deg); } }
+@keyframes glow-pulse {
+  0%, 100% { opacity: 0.85; }
+  50% { opacity: 1; }
+}
+@keyframes cloud-drift {
+  from { transform: translate3d(-60px, 0, 0); }
+  to   { transform: translate3d(80px, 0, 0); }
+}
+@keyframes firefly {
+  0%   { transform: translate3d(0, 0, 0); opacity: 0.1; }
+  35%  { opacity: 1; }
+  70%  { transform: translate3d(14px, -24px, 0); opacity: 0.35; }
+  100% { transform: translate3d(-8px, -46px, 0); opacity: 0; }
+}
+
 .scene .layer-far  { animation: scene-drift 46s ease-in-out infinite alternate; }
 .scene .layer-mid  { animation: scene-drift 34s ease-in-out infinite alternate-reverse; }
 .scene .layer-near { animation: scene-drift 26s ease-in-out infinite alternate; }
 .scene .mist-a { animation: mist-flow 22s ease-in-out infinite alternate; }
 .scene .mist-b { animation: mist-flow 30s ease-in-out infinite alternate-reverse; }
-.scene .sun { transform-origin: 1180px 250px; animation: sun-breathe 9s ease-in-out infinite; }
+
 .scene .bonsai { transform-origin: 0 0; animation: sway 7s ease-in-out infinite; }
 .scene .petal { animation: petal-fall 16s linear infinite; }
 .scene .p1 { animation-delay: -2s; }
