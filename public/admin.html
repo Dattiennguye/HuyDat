@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Quản trị | HUYDAT Garden</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/admin.css" />
+</head>
+<body>
+  <header class="top">
+    <strong>HUYDAT Garden</strong>
+    <span>Quản trị công trình</span>
+    <button id="logout" class="link" hidden>Thoát</button>
+  </header>
+
+  <main class="wrap">
+    <!-- Đăng nhập -->
+    <section id="login-box" class="card narrow">
+      <h1>Đăng nhập</h1>
+      <form id="login-form">
+        <label>Mật khẩu quản trị
+          <input type="password" id="login-pw" autocomplete="current-password" required />
+        </label>
+        <button type="submit" class="btn">Vào trang đăng</button>
+        <p id="login-err" class="err" hidden></p>
+      </form>
+    </section>
+
+    <!-- Đăng bài -->
+    <section id="app-box" hidden>
+      <div class="card">
+        <h2>Đăng công trình mới</h2>
+        <form id="post-form">
+          <label>Loại công trình
+            <select id="category" required>
+              <option value="bonsai">Bonsai</option>
+              <option value="tieu-canh">Tiểu cảnh</option>
+              <option value="ca-canh">Cá cảnh</option>
+            </select>
+          </label>
+          <label>Tiêu đề
+            <input type="text" id="title" maxlength="200" placeholder="Ví dụ: Thi công hồ koi nhà anh Minh" required />
+          </label>
+          <label>Mô tả
+            <textarea id="description" rows="4" maxlength="4000" placeholder="Viết vài dòng về công trình..."></textarea>
+          </label>
+          <label class="file-pick">
+            <span>Chọn ảnh (tối đa 10 ảnh)</span>
+            <input type="file" id="photos" accept="image/*" multiple required />
+          </label>
+          <div id="previews" class="previews"></div>
+          <button type="submit" class="btn" id="submit-btn">Đăng công trình</button>
+          <p id="post-msg" class="msg" hidden></p>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Công trình đã đăng</h2>
+        <div id="list"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/admin.js"></script>
+</body>
+</html>
